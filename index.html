@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CtrlDim">
+  <title>Control Dimensional — RuhrPumpen</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <div>
+      <div class="topbar-logo">RUHRPUMPEN</div>
+      <div class="topbar-title">Control Dimensional</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="install-btn" id="install-btn" onclick="installApp()">⬇ Instalar</button>
+    <button class="topbar-btn" onclick="saveRecord()">Guardar</button>
+    <button class="topbar-btn primary" onclick="exportPDF()">PDF ↗</button>
+  </div>
+</header>
+
+<!-- OFFLINE BANNER -->
+<div class="offline-banner" id="offline-banner">
+  SIN CONEXIÓN — Los datos se guardan localmente en la tablet
+</div>
+
+<main class="main">
+
+  <!-- PAGE: FORM -->
+  <div class="page active" id="page-form">
+
+    <!-- Header info -->
+    <div class="card">
+      <div class="card-title">Datos del trabajo</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Cliente</label>
+          <input type="text" id="f-cliente" placeholder="MONTEC" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>SO#</label>
+          <input type="text" id="f-so" placeholder="SO16000-99" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Componente</label>
+          <input type="text" id="f-componente" placeholder="EJE" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Técnico</label>
+          <input type="text" id="f-tecnico" placeholder="Nombre" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Fecha</label>
+          <input type="date" id="f-fecha">
+        </div>
+        <div class="field">
+          <label>Instrumento</label>
+          <input type="text" id="f-instrumento" placeholder="ME35, ME38..." autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <!-- Tolerance config -->
+    <div class="card">
+      <div class="card-title">Zona y tolerancia</div>
+
+      <div class="zone-tabs">
+        <button class="zone-tab" data-zone="Z1: ∅99">Z1: ∅99</button>
+        <button class="zone-tab" data-zone="Z2: ∅110">Z2: ∅110</button>
+        <button class="zone-tab active" data-zone="Z3: ∅129">Z3: ∅129</button>
+        <button class="zone-tab" data-zone="">Personalizada</button>
+      </div>
+
+      <div class="form-grid-3" style="margin-bottom: 10px;">
+        <div class="field">
+          <label>Nominal (mm)</label>
+          <input type="number" id="f-nom" step="0.001" value="129.970">
+        </div>
+        <div class="field">
+          <label>+ Tolerancia</label>
+          <input type="number" id="f-pos" step="0.001" value="0.040">
+        </div>
+        <div class="field">
+          <label>- Tolerancia</label>
+          <input type="number" id="f-neg" step="0.001" value="0.040">
+        </div>
+      </div>
+
+      <div class="tol-display" id="tol-display">
+        <span class="nom">∅ 129.970</span>
+        <span class="sep">→</span>
+        <span class="range">[129.930 … 130.010] mm</span>
+      </div>
+    </div>
+
+    <!-- Summary stats -->
+    <div class="stats-row">
+      <div class="stat-card s-ok">
+        <div class="stat-num" id="sum-ok">0</div>
+        <div class="stat-lbl">Dentro</div>
+      </div>
+      <div class="stat-card s-warn">
+        <div class="stat-num" id="sum-warn">0</div>
+        <div class="stat-lbl">Límite</div>
+      </div>
+      <div class="stat-card s-fail">
+        <div class="stat-num" id="sum-fail">0</div>
+        <div class="stat-lbl">Fuera</div>
+      </div>
+    </div>
+
+    <!-- Measurement table -->
+    <div class="card">
+      <div class="card-title">Metrología de eje — en milímetros</div>
+      <div class="meas-table-wrap">
+        <table class="meas-table">
+          <thead>
+            <tr>
+              <th>POS</th>
+              <th>0°</th>
+              <th>45°</th>
+              <th>90°</th>
+              <th>ESTADO</th>
+            </tr>
+          </thead>
+          <tbody id="meas-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Observations -->
+    <div class="card">
+      <div class="card-title">Observaciones</div>
+      <div class="field">
+        <textarea id="f-obs" placeholder="Eje con medidas dentro de tolerancia. Posición 3 fuera de tolerancia..."></textarea>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div style="display:flex;gap:10px;margin-bottom:16px">
+      <button class="topbar-btn" style="flex:1;padding:12px;font-size:13px" onclick="saveRecord()">
+        Guardar registro
+      </button>
+      <button class="topbar-btn primary" style="flex:1;padding:12px;font-size:13px" onclick="exportPDF()">
+        Exportar PDF ↗
+      </button>
+    </div>
+
+  </div><!-- /page-form -->
+
+
+  <!-- PAGE: HISTORY -->
+  <div class="page" id="page-history">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px">Historial de controles</div>
+      <button class="topbar-btn" onclick="newRecord(); navigate('form')" style="font-size:11px">+ Nuevo</button>
+    </div>
+    <div id="history-list"></div>
+    <div style="margin-top:20px;text-align:center">
+      <button class="topbar-btn" onclick="deleteAll()" style="color:var(--red);border-color:var(--red);font-size:11px">Eliminar todo</button>
+    </div>
+  </div>
+
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottomnav">
+  <button class="nav-item active" id="nav-form" onclick="navigate('form')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-3-3v6m-7 4h14a2 2 0 002-2V7l-5-5H5a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+    </svg>
+    <span>Formulario</span>
+  </button>
+  <button class="nav-item" id="nav-history" onclick="navigate('history')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+    </svg>
+    <span>Historial</span>
+  </button>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
